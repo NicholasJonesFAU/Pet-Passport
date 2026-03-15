@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+  <h2>{{ "Edit Pet" if pet else "Add Pet" }}</h2>
+
+  <form method="POST" class="mt-3">
+    <div class="row">
+      <div class="col-md-4 mb-4">
+        <div class="card">
+          <div class="card-header"><strong>Pet Photo</strong></div>
+          <div class="card-body text-center">
+            {% if pet and pet.photo_url %}
+              <img src="{{ pet.photo_url }}" alt="{{ pet.name }} photo"
+                   class="img-fluid rounded mb-3"
+                   style="max-height: 260px; object-fit: cover;">
+            {% else %}
+              <div class="border rounded d-flex align-items-center justify-content-center text-muted mb-3"
+                   style="height: 260px; background: #f8f9fa;">
+                No photo yet
+              </div>
+            {% endif %}
+
+            <span title="Future update: photo upload will be added here.">
+              <button type="button" class="btn btn-outline-secondary w-100" disabled>
+                {{ "Update Photo (Future Update)" if pet and pet.photo_url else "Upload Photo (Future Update)" }}
+              </button>
+            </span>
+
+            <div class="form-text mt-2">
+              Photo display is ready now. Upload functionality is a future update.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-8">
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label for="name" class="form-label">Pet Name</label>
+            <input type="text" class="form-control" id="name" name="name"
+                   value="{{ pet.name if pet else '' }}" required>
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label for="species" class="form-label">Species</label>
+            <input type="text" class="form-control" id="species" name="species"
+                   value="{{ pet.species if pet else '' }}">
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label for="breed" class="form-label">Breed</label>
+            <input type="text" class="form-control" id="breed" name="breed"
+                   value="{{ pet.breed if pet else '' }}">
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label for="birth_date" class="form-label">Birth Date</label>
+            <input type="date" class="form-control" id="birth_date" name="birth_date"
+                   value="{{ pet.birth_date if pet and pet.birth_date else '' }}">
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-md-4 mb-3">
+            <label for="sex" class="form-label">Sex</label>
+            <select class="form-select" id="sex" name="sex">
+              <option value="">Select</option>
+              {% for value in ["Male", "Female", "Unknown"] %}
+              <option value="{{ value }}" {% if pet and pet.sex == value %}selected{% endif %}>{{ value }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="col-md-4 mb-3">
+            <label for="weight_value" class="form-label">Weight</label>
+            <input type="number" step="0.01" class="form-control" id="weight_value" name="weight_value"
+                   value="{{ pet.weight_value if pet and pet.weight_value is not none else '' }}">
+          </div>
+
+          <div class="col-md-4 mb-3">
+            <label for="weight_unit" class="form-label">Weight Unit</label>
+            <select class="form-select" id="weight_unit" name="weight_unit">
+              {% set current_unit = pet.weight_unit if pet and pet.weight_unit else 'lbs' %}
+              {% for unit in ["lbs", "kg"] %}
+              <option value="{{ unit }}" {% if current_unit == unit %}selected{% endif %}>{{ unit }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label for="microchip_id" class="form-label">Microchip ID</label>
+          <input type="text" class="form-control" id="microchip_id" name="microchip_id"
+                 value="{{ pet.microchip_id if pet else '' }}">
+        </div>
+
+        <div class="mb-3">
+          <label for="vet_id" class="form-label">Primary Veterinarian</label>
+          <select class="form-select" id="vet_id" name="vet_id">
+            <option value="">No primary vet selected</option>
+            {% for vet in vets %}
+            <option value="{{ vet.vet_id }}"
+              {% if primary_vet and primary_vet.vet_id == vet.vet_id %}selected{% endif %}>
+              {{ vet.vet_name }}{% if vet.clinic_name %} — {{ vet.clinic_name }}{% endif %}
+            </option>
+            {% endfor %}
+          </select>
+          <a href="{{ url_for('add_vet') }}" class="btn btn-sm btn-secondary mt-2">+ Add New Vet</a>
+        </div>
+
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label for="favorite_food" class="form-label">Favorite Food</label>
+            <input type="text" class="form-control" id="favorite_food" name="favorite_food"
+                   value="{{ pet.favorite_food if pet and pet.favorite_food is defined else '' }}">
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label for="favorite_treat" class="form-label">Favorite Treat</label>
+            <input type="text" class="form-control" id="favorite_treat" name="favorite_treat"
+                   value="{{ pet.favorite_treat if pet and pet.favorite_treat is defined else '' }}">
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">{{ "Save Changes" if pet else "Add Pet" }}</button>
+        <a href="{{ url_for('dashboard') if not pet else url_for('pet_detail', pet_id=pet.pet_id) }}"
+           class="btn btn-secondary ms-2">Cancel</a>
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}

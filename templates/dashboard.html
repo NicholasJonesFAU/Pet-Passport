@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}My Pets{% endblock %}
+
+{% block content %}
+<div class="page-actions">
+  <h1>My Pets</h1>
+  <a href="{{ url_for('add_pet') }}" class="btn btn-blue">+ Add Pet</a>
+</div>
+
+{% if pets %}
+  <div class="pet-list">
+    {% for pet in pets %}
+      <a href="{{ url_for('pet_detail', pet_id=pet.pet_id) }}" class="pet-card">
+        <div class="pet-icon">🐾</div>
+        <h3>{{ pet.name }}</h3>
+        <small>{{ pet.species or '—' }}{% if pet.breed %} · {{ pet.breed }}{% endif %}</small>
+      </a>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="box">
+    <p class="no-data">No pets yet. Click "Add Pet" to get started.</p>
+  </div>
+{% endif %}
+{% endblock %}

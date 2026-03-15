@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Welcome – Pet Passport{% endblock %}
+
+{% block content %}
+<div class="hero">
+  <h1>🐾 Pet Passport</h1>
+  <p>Keep all your pet's records in one place — vaccinations, vet visits, prescriptions, and more.</p>
+  <div class="hero-buttons">
+    <a href="{{ url_for('register') }}" class="btn btn-blue">Create Account</a>
+    <a href="{{ url_for('login') }}" class="btn btn-green">Log In</a>
+    <a href="{{ url_for('admin_login') }}" class="btn btn-grey">Admin</a>
+  </div>
+</div>
+{% endblock %}

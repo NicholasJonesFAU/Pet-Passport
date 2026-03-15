@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-start mb-3">
+    <div>
+      <h2>{{ pet.name }}</h2>
+      <p class="text-muted mb-0">
+        {{ pet.species or "Unknown species" }}
+        {% if pet.breed %} • {{ pet.breed }}{% endif %}
+      </p>
+    </div>
+    <div>
+      <a href="{{ url_for('edit_pet', pet_id=pet.pet_id) }}" class="btn btn-primary">Edit Pet</a>
+      <a href="{{ url_for('pet_passport', pet_id=pet.pet_id) }}" class="btn btn-outline-secondary ms-2">View Passport</a>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-md-4">
+      <div class="card mb-3">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <strong>Photo</strong>
+          <span title="Future update: photo upload will be added here.">
+            <button type="button" class="btn btn-sm btn-outline-secondary" disabled>
+              {{ "Update Photo" if pet.photo_url else "Upload Photo" }} (Future)
+            </button>
+          </span>
+        </div>
+        <div class="card-body text-center">
+          {% if pet.photo_url %}
+            <img src="{{ pet.photo_url }}" alt="{{ pet.name }} photo"
+                 class="img-fluid rounded"
+                 style="max-height: 320px; object-fit: cover;">
+          {% else %}
+            <div class="border rounded d-flex align-items-center justify-content-center text-muted"
+                 style="height: 320px; background: #f8f9fa;">
+              No photo uploaded yet
+            </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="card mb-3">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <strong>Primary Veterinarian</strong>
+          <a href="{{ url_for('add_vet') }}" class="btn btn-sm btn-outline-secondary">Add Vet</a>
+        </div>
+        <div class="card-body">
+          {% if vet %}
+            <p><strong>{{ vet.vet_name }}</strong></p>
+            <p>{{ vet.clinic_name or "—" }}</p>
+            <p>{{ vet.phone or "—" }}</p>
+            <p>{{ vet.email or "—" }}</p>
+            <p class="mb-0">
+              {{ vet.address or "" }}
+              {% if vet.city or vet.state or vet.postal_code %}
+                <br>{{ vet.city or "" }}{% if vet.city and vet.state %}, {% endif %}{{ vet.state or "" }} {{ vet.postal_code or "" }}
+              {% endif %}
+            </p>
+          {% else %}
+            <p class="mb-0 text-muted">No primary vet selected yet.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-8">
+      <div class="card mb-3">
+        <div class="card-header"><strong>Pet Details</strong></div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6">
+              <p><strong>Birth Date:</strong> {{ pet.birth_date or "—" }}</p>
+              <p><strong>Sex:</strong> {{ pet.sex or "—" }}</p>
+              <p><strong>Microchip ID:</strong> {{ pet.microchip_id or "—" }}</p>
+            </div>
+            <div class="col-md-6">
+              <p><strong>Weight:</strong>
+                {% if pet.weight_value %}{{ pet.weight_value }} {{ pet.weight_unit or '' }}{% else %}—{% endif %}
+              </p>
+              <p><strong>Favorite Food:</strong> {{ pet.favorite_food or "—" }}</p>
+              <p class="mb-0"><strong>Favorite Treat:</strong> {{ pet.favorite_treat or "—" }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mb-3">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <strong>Licenses</strong>
+          <div>
+            <a href="{{ url_for('add_license_type') }}" class="btn btn-sm btn-outline-secondary">Add License Type</a>
+            <a href="{{ url_for('add_pet_license', pet_id=pet.pet_id) }}" class="btn btn-sm btn-outline-primary">+ Add License</a>
+          </div>
+        </div>
+        <div class="card-body">
+          {% if licenses %}
+            <div class="table-responsive">
+              <table class="table table-sm">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Number</th>
+                    <th>Issued</th>
+                    <th>Expires</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for license in licenses %}
+                  <tr>
+                    <td>
+                      {{ license.license_name }}
+                      {% if license.jurisdiction %}<div class="text-muted small">{{ license.jurisdiction }}</div>{% endif %}
+                    </td>
+                    <td>{{ license.license_number or "—" }}</td>
+                    <td>{{ license.issued_date or "—" }}</td>
+                    <td>{{ license.expiration_date or "—" }}</td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <p class="mb-0 text-muted">No license records yet.</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="card mb-3">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <strong>Vaccinations</strong>
+          <div>
+            <a href="{{ url_for('add_vaccine_type') }}" class="btn btn-sm btn-outline-secondary">Add Vaccine Type</a>
+            <a href="{{ url_for('add_pet_vaccination', pet_id=pet.pet_id) }}" class="btn btn-sm btn-outline-primary">+ Add Vaccination</a>
+          </div>
+        </div>
+        <div class="card-body">
+          {% if vaccinations %}
+            <div class="table-responsive">
+              <table class="table table-sm">
+                <thead>
+                  <tr>
+                    <th>Vaccine</th>
+                    <th>Date Given</th>
+                    <th>Next Due / Expiration</th>
+                    <th>Provider</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for vaccination in vaccinations %}
+                  <tr>
+                    <td>{{ vaccination.vaccine_name }}</td>
+                    <td>{{ vaccination.administered_on or "—" }}</td>
+                    <td>{{ vaccination.expiration_date or "—" }}</td>
+                    <td>{{ vaccination.provider_name or "—" }}</td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <p class="mb-0 text-muted">No vaccination records yet.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

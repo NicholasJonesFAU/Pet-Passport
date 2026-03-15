@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Add Appointment{% endblock %}
+
+{% block content %}
+<div class="page-actions">
+  <h1>Add Appointment</h1>
+  <a href="{{ url_for('pet_detail', pet_id=pet_id) }}" class="btn btn-grey">← Back</a>
+</div>
+
+<div class="box" style="max-width: 480px;">
+  <form method="POST">
+    <div class="form-group">
+      <label>Date &amp; Time *</label>
+      <input type="datetime-local" name="appointment_date" required>
+    </div>
+    <div class="form-group">
+      <label>Reason</label>
+      <input type="text" name="reason" placeholder="e.g., Annual checkup">
+    </div>
+    <button type="submit" class="btn btn-blue">Save</button>
+    <a href="{{ url_for('pet_detail', pet_id=pet_id) }}" class="btn btn-grey" style="margin-left:8px;">Cancel</a>
+  </form>
+</div>
+{% endblock %}
